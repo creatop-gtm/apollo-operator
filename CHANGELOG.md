@@ -3,7 +3,10 @@
 All notable changes to Apollo Operator are documented here. This project uses
 [semantic versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 
-## Unreleased
+## v1.5.4 (2026-12-29)
+
+**Works in Antigravity, and says what to do when an Apollo tool is missing.** Same 20 skills. No
+Apollo credits were used in testing.
 
 - **Antigravity.** The repo installs as an Antigravity plugin: the same 20 skills, with Apollo's MCP
   included. Added `.antigravity-plugin/plugin.json` and `mcp_config.json`.
@@ -14,6 +17,7 @@ All notable changes to Apollo Operator are documented here. This project uses
 - **When an Apollo tool is missing.** The lanes skill says why an app can hide people search or other
   tools on a healthy connection (tools switched off in the app, or names over a length limit), what to
   ask the user to switch on, and which free route to use meanwhile.
+- **Codex.** Rebuilt the plugin from these sources and checked the install in an empty profile.
 
 ## v1.5.3 (2026-12-29)
 
