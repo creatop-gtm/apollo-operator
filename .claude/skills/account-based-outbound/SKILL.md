@@ -23,7 +23,13 @@ Resolve every company to an Apollo organization id with the **free** lookup: `ap
 
 **Confirm every match by eye.** Fuzzy matching returns look-alikes (a lookup for "Gong" also returned "Gong cha Global"), and the domain on the right row can still be wrong (it came back as a preview-site URL). Resolve by domain wherever you have one.
 
-**Saved accounts:** `apollo accounts search --label-ids <list id>` (CLI) returns a saved account list with each account's `organization_id`, `num_contacts`, and a per-account campaign status tally. The MCP has no saved-accounts search; `apollo_mixed_companies_search` returns saved accounts in its `accounts` bucket but costs 1 credit per call.
+**Saved accounts:** `apollo accounts search --label-ids <list id>` (CLI) returns a saved account list with each account's `organization_id`, `num_contacts`, and a per-account campaign status tally. On MCP, `apollo_accounts_search` with `account_label_ids` does the same for free since December, 100 a page, each row with its `domain` and `organization_id` (verified 2026-12-29 on a list of 2,442 companies). Do not use `apollo_mixed_companies_search` for this: it costs 1 credit per call.
+
+**People at the companies on a saved list.** People search on MCP has no list filter, so pick a route:
+
+- **To disk, for anything large:** page the list with the CLI, then search people by `organization_id` on lane 3 (`apollo-operator`).
+- **On MCP, for a short list:** `apollo_accounts_search` for the rows, then `apollo_mixed_people_api_search` with their domains in `q_organization_domains_list`, up to 1,000 per search by Apollo's docs. Every domain passes through context. The two-step search has not been run end to end here.
+- **Apollo's agent, for a count or a first look:** asked how many CEOs and founders work at the companies on that list with 1 to 200 employees, it used the list and answered 1,048 in under a minute for no credits (2026-12-29). Our own count over the API a month earlier was 1,022. When we then changed the role and company size, it kept the list and dropped two wrong titles its own search had added. That is one good run, not a guarantee: say "use only the companies on that list", repeat it on every change, and check the count.
 
 **Use `organization_id` in every filter, never the account's own `id`.** On saved accounts the two always differ, and an account id passed to an organization filter silently matches nothing.
 

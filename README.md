@@ -36,14 +36,14 @@ Most people know Apollo has an MCP and an API. There are four routes to the same
 
 | Lane | Auth | Results go | Best for |
 |---|---|---|---|
-| **MCP** (prefer v2) | OAuth, or a master API key | Through context | Guardrailed, human-gated steps |
+| **MCP** | OAuth, or a master API key | Through context | Guardrailed, human-gated steps |
 | **CLI binary** | `apollo auth login` | To disk | Bulk work with common filters |
 | **REST + the CLI's own token** | Reuses the CLI's token, **no API key** | To disk | **Bulk work needing advanced filters** |
 | **REST + API key** | API key | Anywhere | Building a separate service |
 
 The third is the one most people miss. `apollo auth login` stores an OAuth token, and that token authenticates against the same REST endpoint the MCP uses. So you get the **complete MCP filter surface** (NAICS, tenure, headcount growth, department headcounts) while writing results straight to disk. Measured against MCP on an identical query: same total, 3 MB to disk, nothing in the context window.
 
-Neither surface contains the other, which is worth knowing before you commit to one. Mailbox purchasing and the Context Center are MCP-only. Deals and rate-limit stats are REST and CLI but **not** MCP. And **Apollo's MCP v2 is a router**: four tools instead of the full catalog (85 on 2026-09-25, and growing), about 1% of the context cost, and the same search results.
+Neither surface contains the other, which is worth knowing before you commit to one. Mailbox purchasing and the Context Center are MCP-only. Rate-limit stats are REST-only. The MCP loads its full tool catalog into context (100 tools on 2026-12-03, and growing), which is why bulk work belongs on another lane.
 
 The rule it collapses to: **search wide off-context, act narrow on MCP.**
 
@@ -58,9 +58,9 @@ We build this on our own Apollo account, and running it is what finds the proble
 - Running several angles against one ICP **overlaps silently**: 85 people in a second list had already been enriched for the first.
 - A title filter quietly inflated a search from 679 real matches to over 91,000.
 - **A provider's own `verified` status is not deliverability.** 997 addresses graded `verified` came back from an independent verifier as 564 safe to send, 413 catch-all, and 3 that would have bounced. Verification is a separate control, and it belongs before you write copy, not after.
-- **Bulk contact creation does not deduplicate**, despite documenting that it does. The same five contacts submitted twice produced two records each. Never retry on a timeout.
-- **Enrollment can fail silently.** Passing several contact ids to the CLI joins them into one string, so Apollo finds nothing and returns exit 0 with an empty campaign. Assert on the response body, never the exit code.
-- **Apollo's MCP router runs ahead of its dispatcher, and the dispatcher catches up.** A tool appears in `apollo_find_tools` first, runs on the v1 MCP with a master API key next, and lands in v2's dispatch list and the docs last; the CLI's login cannot reach it until that last step. Eleven tools made that journey between 2026-09-14 and 2026-09-25, record collections and CSV exports among them. The nine agent tools have not yet. Record collections also need a plan gate Apollo currently calls "Sheets", which is not a plan you can buy today.
+- **Bulk contact creation over REST adds a new record every time** unless you send `run_dedupe: true`, and it never updates the contacts that already exist. Never retry a timeout without it.
+- **Enrollment can fail silently.** In zsh, an unquoted variable holding several contact ids reaches the CLI as one string, so Apollo finds nothing and returns exit 0 with an empty campaign. Assert on the response body, never the exit code.
+- **The first page of a contact's activity history is not the history.** One contact's first page held only their reply; the email it answered came on the next call. Page until it comes back empty.
 - **You pay per record attempted at enrichment, not per email found**, and re-enriching a record you already paid for charges again.
 - **Credits are eleven separate pools**, not one balance, and the AI pool is 200 times the size of the contact-data pool. Data is the scarce resource, not generation.
 

@@ -3,6 +3,56 @@
 All notable changes to Apollo Operator are documented here. This project uses
 [semantic versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 
+## Unreleased
+
+**Current with Apollo's MCP, API, and CLI as of 2026-12-29.** Corrections only, same 20 skills. Items
+marked "from Apollo's notes" were read in Apollo's release notes, docs, or tool descriptions and not
+run. The rest was run on a real Apollo account, with no credit spend approved or reported.
+
+### Run live
+
+- **Saved accounts on the MCP.** `apollo_accounts_search` lists saved companies for free and filters
+  by list, stage, and owner. `apollo_account_stages_index` lists the stages. The tool map, the
+  account-based skill, and go-live use both.
+- **Contact activity history.** `apollo_contacts_activity_history` shows what a team has sent or
+  queued for one contact. The first page can be incomplete, so the skills say to page until empty.
+- **Apollo's agent.** Files it writes now arrive in `artifacts[]`. Its questions arrive as
+  `user_selections`, answered with the option's title. It counted people at the companies on a saved
+  list, and kept to the list when the criteria changed.
+- **Apollo's scheduled agents.** The lanes skill covers the four `apollo_autonomous_agents_*` tools:
+  what is free to read, what can spend, and what to check first. Only the reads were run.
+- **Suggested next steps.** Some results carry `apollo_next_actions`. They are options for the
+  operator, never permission.
+- **Opt-out filter.** `contact_email_unsubscribed` lists every opted-out contact in one search. The
+  compliance, re-engagement, go-live, and audit skills use it in place of the per-contact check.
+- **Contact writes over REST.** Bulk create does not change contacts that already exist; bulk update
+  does. The list builder said a match overwrites, and that is corrected. It also gains the
+  measured rate limits, and go-live gains the size of a single enrollment call.
+
+### From Apollo's notes
+
+- **People search on the MCP includes saved contacts**, marked `is_saved_contact`, unless
+  `prospected_by_current_team` is set to `no`. It still has no filter for a saved company list, and
+  the account-based skill gives three routes around that.
+- **Budgets.** A budget named in a request to Apollo's agent can count as approval to spend it. The
+  start-here and lanes skills say when to write one and when not to.
+- **Sequences.** Approval now asks about fully disabled steps. Up to five one-off drafts can be
+  saved in one call.
+- **Bounce Guard's minimum volume is editable.** The deliverability skill said it was fixed at 200.
+  The recommendation to leave it at 200 has not changed.
+- **Product selection can be read back** through `selected_product_ids`.
+- **Smaller additions.** Search by up to 25 emails, list search by name, bulk match at 25 people on
+  some accounts, the website visitor rollup on REST, and `failure_reason` on agent tasks.
+- **Errors.** Scripts should branch on `error_details.code`. Apollo removes the older root fields on
+  2027-02-16.
+- **Setup.** More clients are listed, along with how to connect several workspaces. Apollo's plugin
+  has six skills. The CLI is still at v2.2.0.
+
+### README
+
+- Removed the guidance for the retired MCP v2 router, and corrected the notes on bulk contact
+  creation and on silent enrollment failures.
+
 ## v1.5.2 (2026-11-24)
 
 **Current with Apollo's MCP and API as of 2026-11-24.** Corrections only, same 20 skills. Everything
