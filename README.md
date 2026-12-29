@@ -1,6 +1,6 @@
 # Apollo Operator
 
-**An opinionated go-to-market operator for Apollo.io: open-source skills for Claude Code, Codex, and any AI chat.**
+**An opinionated go-to-market operator for Apollo.io: open-source skills for Claude Code, ChatGPT, Codex, Antigravity, and any AI chat.**
 
 Apollo's MCP puts your whole Apollo account inside your AI assistant: search, enrichment, sequences, and sending, all in plain language. Apollo's own plugin adds a strategy skill on top, and it is good. What no tool can hand you is the judgment an operator brings to every step: whether a list is worth sending, when a domain is ready, whether the copy reads like a person, and what the results actually mean.
 
@@ -72,8 +72,8 @@ If a step would spend more than 85% of your remaining credits, it stops and offe
 
 ## Requirements
 
-- Claude Code or Codex (or any AI chat, through the prompts at creatop.net/apollo-operator)
-- The Apollo MCP connected (in Codex, the Apollo app connection)
+- Claude Code, the ChatGPT desktop app, Codex, or Antigravity (or any AI chat, through the prompts at creatop.net/apollo-operator)
+- The Apollo MCP connected (in ChatGPT and Codex, the Apollo app connection; in Antigravity, the plugin brings it)
 - The Apollo CLI (`brew install apolloio/apollo-io-cli/apollo-io-cli`) for bulk work and the kill switch
 - An email verification service. Pick your own; this library does not choose one for you.
 
@@ -88,16 +88,24 @@ Pick the way in that matches your tool. For Claude Code, the plugin is the one m
 /plugin install apollo-operator@creatop
 ```
 
-**In Codex** (the same 20 skills, adapted for Codex, plus a version of each for a chat without a terminal):
+**In the ChatGPT desktop app and Codex** (one install covers both: the same 20 skills, adapted, plus a version of each for a chat without a terminal):
 
 ```
 codex plugin marketplace add creatop-gtm/apollo-operator
 codex plugin add apollo-operator@creatop
 ```
 
-Start a new chat after installing so the skills load, and finish Apollo's sign-in in the app connection screen if it asks. The Codex plugin lives in `plugins/apollo-operator/` and is rendered from the same source as the Claude skills.
+If the `codex` command is not found on a Mac, the ChatGPT app carries its own copy: use `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex` in its place. Start a new chat after installing so the skills load, and finish Apollo's sign-in in the app connection screen if it asks. The Codex plugin lives in `plugins/apollo-operator/` and is rendered from the same source as the Claude skills.
 
-**In ChatGPT or any other chat:** copy the start-here prompt from https://creatop.net/apollo-operator. It works out where you are and reads each step's method from this repo.
+**In Antigravity** (the desktop app, with Apollo's MCP included):
+
+```
+git clone https://github.com/creatop-gtm/apollo-operator ~/.gemini/config/plugins/apollo-operator
+```
+
+Then open Plugins, Installed, Apollo Operator, Accounts, press Sign in, and paste the code the browser shows. The skills appear without a restart. To update later, run `git -C ~/.gemini/config/plugins/apollo-operator pull`. Antigravity asks before each Apollo action. Apollo served it fewer tools than ChatGPT when we tried it (49 on 2026-12-29, without people search), so the skills use Apollo's own assistant or the Apollo CLI for searches there. The manifest is in `.antigravity-plugin/` and the connection in `mcp_config.json`.
+
+**In ChatGPT on the web or any other chat:** copy the start-here prompt from https://creatop.net/apollo-operator. It works out where you are and reads each step's method from this repo.
 
 **As your own skills** (no plugin machinery, same result):
 

@@ -3,6 +3,12 @@
 All notable changes to Apollo Operator are documented here. This project uses
 [semantic versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 
+## Unreleased
+
+- **Antigravity.** The repo installs as an Antigravity plugin: the same 20 skills, with Apollo's MCP
+  included. Added `.antigravity-plugin/plugin.json` and `mcp_config.json`.
+- **ChatGPT desktop.** The README says that the Codex install covers the ChatGPT desktop app too.
+
 ## v1.5.3 (2026-12-29)
 
 **Current with Apollo's MCP, API, and CLI as of 2026-12-29.** Corrections only, same 20 skills. Items
