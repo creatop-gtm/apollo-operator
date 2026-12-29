@@ -105,7 +105,7 @@ Some results carry `apollo_next_actions`: follow-up steps Apollo recommends, wit
 
 ### The CLI binary is not a superset of the MCP, but the CLI's *token* is
 
-The `apollo` binary covers the common filters, and since **v2.2.0 (2026-10-28)** many of the advanced ones: NAICS and SIC codes with their exclusions (`--naics`, `--not-naics`, `--sic`, `--not-sic`), headcount growth (`--headcount-growth` with `--headcount-growth-months` of 6, 12, or 24), lookalikes (`--lookalike-ids`), industry names, and title, domain, and location exclusions. Read from the v2.2.0 source on 2026-11-08. **Department headcount landed earlier, in v2.1.0** (2026-08-07).
+The `apollo` binary covers the common filters, and since **v2.2.0 (2026-10-28)** many of the advanced ones: NAICS and SIC codes with their exclusions (`--naics`, `--not-naics`, `--sic`, `--not-sic`), headcount growth (`--headcount-growth` with `--headcount-growth-months` of 6, 12, or 24), lookalikes (`--lookalike-ids`), industry names, and title, domain, and location exclusions. Run on 2026-12-29 after a fresh sign-in: the NAICS and SIC filters returned the same totals as the MCP, their exclusions made up the rest of the base search, and the title, city, industry-name, and growth flags each narrowed it. The two growth flags must be sent together. `--lookalike-ids` was not run. **Department headcount landed earlier, in v2.1.0** (2026-08-07).
 
 **v2.2.0 is still the newest CLI release on 2026-12-29**, so nothing Apollo added to the MCP since November has a new flag. Two were there already: `apollo accounts search --label-ids` for a saved company list, and `apollo accounts stages`.
 
@@ -219,7 +219,7 @@ Per Apollo's docs (https://docs.apollo.io/docs/apollo-cli-overview):
 - **Install:** Homebrew (`brew install apolloio/apollo-io-cli/apollo-io-cli`), a prebuilt binary for macOS, Linux, or Windows (no Node needed), or from source (Node 18+).
 - **Auth:** `apollo auth login` once, a browser OAuth flow, not an API key. Credentials store and auto-refresh locally. `apollo auth whoami` confirms the session, and there is no `auth status`.
 - **Output:** nominally JSON, JSONL, CSV, YAML, or table. **In practice, use `-f json` and shape with `jq`.** `-f csv` is broken on nested responses (`people search -f csv` returns the whole result array inside one cell) and `-f table` is unreadable on wide objects.
-- **Covers:** people search and enrich, company operations, contact, account, and deal management, sequence create, enroll, approve, abort, and archive, call logging, task creation, news, and credit usage. Since v2.2.0 also `agent run` and `agent poll` (Apollo's AI agent from a terminal), `sequences activity`, `emails content`, and `fields update`, plus waterfall and `--webhook-url` flags on enrichment.
+- **Covers:** people search and enrich, company operations, contact, account, and deal management, sequence create, enroll, approve, abort, and archive, call logging, task creation, news, and credit usage. Since v2.2.0 also `agent run` and `agent poll` (Apollo's AI agent from a terminal), `sequences activity`, and `emails content`, all four run 2026-12-29, and `fields update`, plus waterfall and `--webhook-url` flags on enrichment.
 - **After any upgrade, sign in again.** New commands can need new token scopes, and an old token answers them with `403`. `apollo auth login` fixes it.
 
 ### Command reference: use Apollo's own skill
