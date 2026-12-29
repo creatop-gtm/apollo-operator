@@ -1,7 +1,7 @@
 {
   "name": "apollo-operator",
   "displayName": "Apollo Operator",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "20 skills that sit beside Apollo's own tools and run Apollo.io as a guided outbound motion: targeting, list building, sequences, deliverability, launch, and iteration.",
   "author": {
     "name": "Creatop",
