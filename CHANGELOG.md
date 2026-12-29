@@ -3,11 +3,11 @@
 All notable changes to Apollo Operator are documented here. This project uses
 [semantic versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 
-## Unreleased
+## v1.5.3 (2026-12-29)
 
 **Current with Apollo's MCP, API, and CLI as of 2026-12-29.** Corrections only, same 20 skills. Items
 marked "from Apollo's notes" were read in Apollo's release notes, docs, or tool descriptions and not
-run. The rest was run on a real Apollo account, with no credit spend approved or reported.
+run. The rest was run on a real Apollo account. One enrichment test used 11 credits.
 
 ### Run live
 
@@ -35,17 +35,21 @@ run. The rest was run on a real Apollo account, with no credit spend approved or
   The route through company domains was run on a list of 2,442 companies, in three searches.
 - **Contact search** by email address and by call opt-out, list search by name, the saved product
   selection, and the waterfall setup on the profile call.
+- **Approving a sequence with a disabled step.** The MCP asks first and changes nothing until each step
+  is answered. The CLI's approve command does not ask, and go-live says what to check before using it.
+- **Bulk drafts** save without sending. An opted-out contact got a draft with no warning, so the
+  start-here skill says to check first.
+- **Bulk match above 10 people** works on accounts whose tool description lists 25.
+- **CLI v2.2.0.** The NAICS, SIC, headcount growth, and exclusion flags, the agent commands, sequence
+  activity, and email content were run. They had been read from its source.
 
 ### From Apollo's notes
 
 - **Budgets.** A budget named in a request to Apollo's agent can count as approval to spend it. The
   start-here and lanes skills say when to write one and when not to.
-- **Sequences.** Approval now asks about fully disabled steps. Up to five one-off drafts can be
-  saved in one call.
 - **Bounce Guard's minimum volume is editable.** The deliverability skill said it was fixed at 200.
   The recommendation to leave it at 200 has not changed.
-- **Smaller additions.** Bulk match at 25 people on some accounts, the website visitor rollup on
-  REST, and `failure_reason` on agent tasks.
+- **Smaller additions.** The website visitor rollup on REST, and `failure_reason` on agent tasks.
 - **Errors.** Scripts should branch on `error_details.code`. Apollo removes the older root fields on
   2027-02-16.
 - **Setup.** More clients are listed, along with how to connect several workspaces. Apollo's plugin
