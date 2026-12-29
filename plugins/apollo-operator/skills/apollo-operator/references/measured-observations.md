@@ -35,17 +35,27 @@ Verified live 2026-08-27: the NAICS filter bites on this lane, narrowing the sam
 from 914,768 to 144,734, while writing to disk and costing nothing in context. **No API key needed**,
 the CLI's OAuth token is enough. (Both filters this lane was first proven with, department headcount in v1.2 and NAICS here, have since landed in the CLI. The lane still matters for the filters listed above.)
 
-**The catalog moves in both directions.** Between 2026-09-25 and 2026-11-08 it went from 85 to 96 tools, and by 2026-11-24 to 98 (contact stages and the Context Center product selection), and the churn was larger than the net. Published since: email and phone validation, duplicate finding and merging, per-contact step content, deals, the website-visitor tracker install tools, Context Center product reads, task reads, and the agent tools below. **Gone from the list:** record collections (`apollo_custom_objects_*`, `apollo_custom_object_records_search`), field create and update, dynamic AI enrichment, data sources and imports, CSV exports, domain authentication diagnosis, and domain purchase. Several of those were published as recently as 2026-09-25. **Unlisted is not always unreachable**: `apollo_email_domain_diagnosis_authentication_status` still answered a direct call with a master key on 2026-11-08 although it is no longer listed. Do not build a workflow on an unlisted tool, and do not assume a listed one from last month is still there.
+**The catalog moves in both directions.** Between 2026-09-25 and 2026-11-08 it went from 85 to 96 tools, by 2026-11-24 to 98 (contact stages and the Context Center product selection), and by 2026-12-03 to 100 (saved-account search, account stages, contact activity history, and bulk email drafts among the additions), and the churn was larger than the net. Published since: email and phone validation, duplicate finding and merging, per-contact step content, deals, the website-visitor tracker install tools, Context Center product reads, task reads, and the agent tools below. **Gone from the list:** record collections (`apollo_custom_objects_*`, `apollo_custom_object_records_search`), field create and update, dynamic AI enrichment, data sources and imports, CSV exports, domain authentication diagnosis, and domain purchase. Several of those were published as recently as 2026-09-25. **Unlisted is not always unreachable**: `apollo_email_domain_diagnosis_authentication_status` still answered a direct call with a master key on 2026-11-08 although it is no longer listed. Do not build a workflow on an unlisted tool, and do not assume a listed one from last month is still there.
 
 ## Rate limits and usage
 
 Credits are not the only ceiling. `POST /usage_stats/api_usage_stats` (REST) returns **usage and rate limits together**, per endpoint, and it is the only place to see them.
 
-**Read errors from both keys for now.** Apollo is moving REST errors to a structured `error_details` object (`code`, `message`, `suggestions`) and retiring the old `error` key on 2027-02-16; responses that have moved say so in a `deprecation` block. On 2026-11-09 only some had moved: a bad API key returned `error_details` (`AUTH.AUTHENTICATION.API_KEY_INVALID`), while a `422` for a wrong parameter type, a `404` for a missing sequence, and a `422` from `/enrich` returned only `error`. Read `error_details` when it is there and fall back to `error`, then `message`.
+**Read errors from both keys for now, and branch on `error_details.code`.** Apollo is moving errors to a structured `error_details` object (`code`, `message`, `suggestions`, `context`) and lists the codes at https://docs.apollo.io/reference/error-codes. The message wording can change; the code does not. **On 2027-02-16 every other root field goes** on migrated errors (`error`, `error_code`, `message`, and the rest), along with the `deprecation` block that names them. MCP protocol errors keep `error.code` and `error.message`. A script that reads only `error` breaks that day. On 2026-11-09 only some had moved: a bad API key returned `error_details` (`AUTH.AUTHENTICATION.API_KEY_INVALID`), while a `422` for a wrong parameter type, a `404` for a missing sequence, and a `422` from `/enrich` returned only `error`. Read `error_details` when it is there and fall back to `error`, then `message`.
 
 **Async request ids: take the string.** `GET /webhook_result/{id}` returns `request_id` as a 19-digit number and `request_id_str` as a string (2026-11-09). JavaScript rounds the number, so a script in JS must keep `request_id_str`.
 
 Check it before scripting a long run, because the failure mode is silent: a burst gets throttled, and if your script treats a non-200 as a result rather than a retry, you record garbage. That is exactly how a verification run in testing recorded 25 of 30 responses as valid when they were rejections.
+
+**The plan limits** (Apollo's docs, 2026-11-18; per team and per endpoint, so every key and user shares them):
+
+| Endpoints | A minute | An hour | A day |
+|---|---:|---:|---:|
+| Most, including your own contacts and accounts | 200 | 400 (600 on Organization) | 2,000 (6,000 on Organization) |
+| People, company, and news search | 200 | 6,000 | 50,000 |
+| Enrichment | 1,000 | none | none |
+
+Paid plans; Free is much lower, and a few heavy endpoints have their own caps. The first row matched what a live account returned on 2026-12-14. On a `429`, wait for `retry-after`.
 
 Practical defaults that have held up in real runs: a **0.2 to 0.4 second sleep between paginated calls**, a small worker pool rather than a burst for anything parallel, retry on anything that is not an explicit success, and never treat a `200` as proof (several APIs, Apollo included, return `200` with a failure flag in the body).
 

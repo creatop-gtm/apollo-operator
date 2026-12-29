@@ -15,7 +15,7 @@ All four hit the same Apollo API: the same data, enrichment, sequences, and CRM.
 
 | Lane | How work is invoked | Auth | Results go | Best for |
 |---|---|---|---|---|
-| **1. MCP** (library default) | Apollo appears as tools inside the model's context, at `https://mcp.apollo.io/mcp`. The full catalog loads up front (96 tools on 2026-11-08, and growing) | OAuth 2.0 through the registered connector | **Through context**, except a CSV that Apollo's agent exports, which arrives as a download link (2026-11-22) | Guardrailed, human-gated, in-conversation steps on small record counts |
+| **1. MCP** (library default) | Apollo appears as tools inside the model's context, at `https://mcp.apollo.io/mcp`. The full catalog loads up front (107 tools on 2026-12-29, and growing) | OAuth 2.0 through the registered connector | **Through context**, except a file that Apollo's agent exports or writes, which arrives as a download link (2026-12-29) | Guardrailed, human-gated, in-conversation steps on small record counts |
 | **2. CLI binary** | A normal terminal command an agent shells out to, or a human, script, or cron runs | OAuth 2.0 (`apollo auth login`) | **To disk** | Bulk search and enrich with common filters, composable pipelines, reproducible jobs |
 | **3. REST + the CLI's own token** | `curl` against the same endpoint the MCP uses, authenticated with the token `apollo auth login` already stored | OAuth 2.0, **reuses the CLI's token, no API key** | **To disk** | **Bulk work that needs advanced filters.** The full MCP filter surface with the CLI's disk output. |
 | **4. REST + an API key** | You build your own client against the HTTP endpoints | Separate integration context only; not an execution route in this toolkit | Wherever you send them | Back-end services and integrations that run without a logged-in user |
@@ -32,7 +32,7 @@ Apollo explicitly warns not to confuse API access with MCP. They are different l
 
 For an assistant with an authorized terminal, the decision is MCP or CLI. A chat without a terminal uses the connector-only instructions.
 
-- **MCP** (`/mcp`) loads every tool schema into the model's context whether you use them or not: 74 tools and 344 KB on 2026-09-14, 85 tools and 485 KB on 2026-09-25, **96 tools and about 526 KB on 2026-11-08**, 98 tools and about 583 KB on 2026-11-22. The v2 router that loaded four tools instead is retired (see below). In return you get typed, structured, in-conversation calls the model cannot fat-finger.
+- **MCP** (`/mcp`) loads every tool schema into the model's context whether you use them or not: 74 tools and 344 KB on 2026-09-14, 85 tools and 485 KB on 2026-09-25, **96 tools and about 526 KB on 2026-11-08**, 98 tools and about 583 KB on 2026-11-22, 100 tools and about 660 KB on 2026-12-03, 107 tools and about 725 KB on 2026-12-29. The v2 router that loaded four tools instead is retired (see below). In return you get typed, structured, in-conversation calls the model cannot fat-finger.
 - **CLI** loads nothing upfront. The agent runs `apollo --help` on demand, then composes commands. It is deterministic (same command, same result), scriptable, version-controllable, and it runs with or without an AI in the loop.
 
 The one-liner: **MCP puts Apollo *inside* the model as tools. The CLI puts Apollo *under* the agent as a composable command it can pipe, script, and re-run.**
@@ -72,14 +72,14 @@ What that changes:
 - **When calls fail across the board, check status.apollo.io first.** Apollo lists the MCP Server and the Public API there (since 2026-11).
 - **The live tool list is the authority.** There is no `find_tools` to ask any more, so check what the connection actually lists before calling something, and before telling anyone Apollo cannot do it.
 
-**The catalog moves in both directions.** Between 2026-09-25 and 2026-11-08 it went from 85 to 96 tools, and by 2026-11-24 to 98 (contact stages and the Context Center product selection), and the churn was larger than the net. Published since: email and phone validation, duplicate finding and merging, per-contact step content, deals, the website-visitor tracker install tools, Context Center product reads, task reads, and the agent tools below. **Gone from the list:** record collections (`apollo_custom_objects_*`, `apollo_custom_object_records_search`), field create and update, dynamic AI enrichment, data sources and imports, CSV exports, domain authentication diagnosis, and domain purchase. Several of those were published as recently as 2026-09-25. Do not build a workflow on an unlisted tool, and do not assume a listed one from last month is still there.
+**The catalog moves in both directions.** Between 2026-09-25 and 2026-11-08 it went from 85 to 96 tools, by 2026-11-24 to 98 (contact stages and the Context Center product selection), and by 2026-12-03 to 100 (saved-account search, account stages, contact activity history, and bulk email drafts among the additions), and the churn was larger than the net. Published since: email and phone validation, duplicate finding and merging, per-contact step content, deals, the website-visitor tracker install tools, Context Center product reads, task reads, and the agent tools below. **Gone from the list:** record collections (`apollo_custom_objects_*`, `apollo_custom_object_records_search`), field create and update, dynamic AI enrichment, data sources and imports, CSV exports, domain authentication diagnosis, and domain purchase. Several of those were published as recently as 2026-09-25. Do not build a workflow on an unlisted tool, and do not assume a listed one from last month is still there.
 
 | | v1 `/mcp` (2026-09-14) | v1 (2026-09-25) | v1 (2026-11-08) |
 |---|---:|---:|---:|
 | Tools listed (master key) | 74 | 85 | 96 |
 | Tool list size | 344 KB | 485 KB | 526 KB |
 
-Apollo's own count for the catalog is about 100; what one account is served is smaller and depends on plan and rollout.
+What one account is served depends on plan and rollout, and **what one session is served can be smaller still**. On 2026-12-29 a connector session listed 35 Apollo tools, with people search, contact search, and sequence editing missing from it. Read the list you have before planning a job, and say what is missing instead of working around it silently. Reconnecting is the first thing to try.
 
 ### Apollo's skills and this toolkit
 
@@ -87,11 +87,29 @@ Apollo Operator complements Apollo's own tools. When Apollo's prospecting, enric
 
 Apollo's own AI actions (`apollo_agent_*`) are another option at the front of the motion: prospecting, campaign planning, and sequence drafting. If discovery lists a relevant action, name it alongside this method and let the operator choose. Before dispatch, explain its effects, whether it may spend credits or create records, the current cost and balance when applicable, and ask for an explicit yes. Every AI action is marked `destructiveHint`, which says to stop and ask, not what the action does. If price or balance is unknown, resolve it before dispatch. Run anything returned through List and Infrastructure before sending. Never run an AI action unattended or switch authentication to reach one.
 
+### Apollo's scheduled agents: read freely, switch on with care
+
+Separate from the twelve tools above, Apollo runs three agents on a timer: `lead_discovery` (new leads that match the ICP), `sequence_optimization` (changes to existing sequences), and `sequence_creation` (ideas for new ones). Four MCP tools reach them, on accounts the rollout has reached (2026-12-29).
+
+- **`apollo_autonomous_agents_list` and `get_results` are free reads.** `get_results` returns up to 10 items per agent, each lead with a reason.
+- **`update` with `enabled: true`, and `run_now`, can spend credits.** Each run spends up to the agent's credit threshold without asking, and asks in Apollo only above it. `run_now` on a paused agent also turns it back on. Say the tool's confirmation sentence and wait for the operator.
+- **Pausing one, or lowering its threshold, is free and reversible.**
+
+What a live read showed on 2026-12-29, all three agents off: **no credit threshold came back**, so if it is missing, set one before enabling anything. **The timezone was not the user's own**, so read `schedule_summary` aloud and correct it. **An agent with a past `last_run_at` still returned no results**, because only a run that ended with something to review is listed. An empty answer is not proof that it never ran.
+
+Leads from these agents are suggestions. They go through suppression, verification, and grading like any other list.
+
+### Suggested next steps in results
+
+Some results carry `apollo_next_actions`: follow-up steps Apollo recommends, with a format for showing them. Seen on every `apollo_accounts_search` call on 2026-12-29. Offer them at the end of the reply, once, and run one only when the operator picks it. Some of them spend credits.
+
 ### The CLI binary is not a superset of the MCP, but the CLI's *token* is
 
 The `apollo` binary covers the common filters, and since **v2.2.0 (2026-10-28)** many of the advanced ones: NAICS and SIC codes with their exclusions (`--naics`, `--not-naics`, `--sic`, `--not-sic`), headcount growth (`--headcount-growth` with `--headcount-growth-months` of 6, 12, or 24), lookalikes (`--lookalike-ids`), industry names, and title, domain, and location exclusions. Read from the v2.2.0 source on 2026-11-08. **Department headcount landed earlier, in v2.1.0** (2026-08-07).
 
-**Still no CLI flag on 2026-11-08:**
+**v2.2.0 is still the newest CLI release on 2026-12-29**, so nothing Apollo added to the MCP since November has a new flag. Two were there already: `apollo accounts search --label-ids` for a saved company list, and `apollo accounts stages`.
+
+**Still no CLI flag on 2026-12-29:**
 
 founded-year range · days in current title (tenure) · total years of experience · market segments · LinkedIn URL lookup in search · and the seven person-level website-visitor filters.
 
@@ -225,11 +243,21 @@ Our **verified recipes**, response-shape gotchas, and the enrollment guard flags
 
 Credits are not the only ceiling. `POST /usage_stats/api_usage_stats` (REST) returns **usage and rate limits together**, per endpoint, and it is the only place to see them.
 
-**Read errors from both keys for now.** Apollo is moving REST errors to a structured `error_details` object (`code`, `message`, `suggestions`) and retiring the old `error` key on 2027-02-16; responses that have moved say so in a `deprecation` block. On 2026-11-09 only some had moved: a bad API key returned `error_details` (`AUTH.AUTHENTICATION.API_KEY_INVALID`), while a `422` for a wrong parameter type, a `404` for a missing sequence, and a `422` from `/enrich` returned only `error`. Read `error_details` when it is there and fall back to `error`, then `message`.
+**Read errors from both keys for now, and branch on `error_details.code`.** Apollo is moving errors to a structured `error_details` object (`code`, `message`, `suggestions`, `context`) and lists the codes at https://docs.apollo.io/reference/error-codes. The message wording can change; the code does not. **On 2027-02-16 every other root field goes** on migrated errors (`error`, `error_code`, `message`, and the rest), along with the `deprecation` block that names them. MCP protocol errors keep `error.code` and `error.message`. A script that reads only `error` breaks that day. On 2026-11-09 only some had moved: a bad API key returned `error_details` (`AUTH.AUTHENTICATION.API_KEY_INVALID`), while a `422` for a wrong parameter type, a `404` for a missing sequence, and a `422` from `/enrich` returned only `error`. Read `error_details` when it is there and fall back to `error`, then `message`.
 
 **Async request ids: take the string.** `GET /webhook_result/{id}` returns `request_id` as a 19-digit number and `request_id_str` as a string (2026-11-09). JavaScript rounds the number, so a script in JS must keep `request_id_str`.
 
 Check it before scripting a long run, because the failure mode is silent: a burst gets throttled, and if your script treats a non-200 as a result rather than a retry, you record garbage. That is exactly how a verification run in testing recorded 25 of 30 responses as valid when they were rejections.
+
+**The plan limits** (Apollo's docs, 2026-11-18; per team and per endpoint, so every key and user shares them):
+
+| Endpoints | A minute | An hour | A day |
+|---|---:|---:|---:|
+| Most, including your own contacts and accounts | 200 | 400 (600 on Organization) | 2,000 (6,000 on Organization) |
+| People, company, and news search | 200 | 6,000 | 50,000 |
+| Enrichment | 1,000 | none | none |
+
+Paid plans; Free is much lower, and a few heavy endpoints have their own caps. The first row matched what a live account returned on 2026-12-14. On a `429`, wait for `retry-after`.
 
 Practical defaults that have held up in real runs: a **0.2 to 0.4 second sleep between paginated calls**, a small worker pool rather than a burst for anything parallel, retry on anything that is not an explicit success, and never treat a `200` as proof (several APIs, Apollo included, return `200` with a failure flag in the body).
 

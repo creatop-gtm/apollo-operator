@@ -51,6 +51,10 @@ run. The rest was run on a real Apollo account, with no credit spend approved or
 - **Setup.** More clients are listed, along with how to connect several workspaces. Apollo's plugin
   has six skills. The CLI is still at v2.2.0.
 
+### Codex
+
+- Rebuilt the Codex plugin from these sources and checked the install in an empty profile.
+
 ### README
 
 - Removed the guidance for the retired MCP v2 router, and corrected the notes on bulk contact

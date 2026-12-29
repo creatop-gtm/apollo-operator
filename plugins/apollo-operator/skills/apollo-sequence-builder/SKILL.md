@@ -206,7 +206,7 @@ On a sequence that is already inactive it refuses cleanly with `422 The sequence
 - A step **without** an `id` → created.
 - An existing step whose `id` you **omit** → **deleted.**
 
-The same applies per touch inside each step. So "change the subject line on step 2" means sending **every** step with its existing id, not just step 2. Send step 2 alone and you have deleted steps 1 and 3.
+The same applies per touch inside each step. So "change the subject line on step 2" means sending **every** step with its existing id, not just step 2. Send step 2 alone and you have deleted steps 1 and 3. Apollo's tool text now tells the assistant to name the steps an update would delete and to put copy for one contact in `step_content_overrides` instead of the template. The update itself still replaces everything (schema read 2026-12-03), so the read-first rule below stands.
 
 Three more traps in the same call:
 
