@@ -94,6 +94,7 @@ A master API key changes what is possible. Sent as `X-Api-Key` to `https://mcp.a
 | Mailbox health | `apollo_email_accounts_index` | Every other Monday |
 | Credit balance | `apollo_usage_stats_credit_usage_stats`, per pool | Weekly |
 | Stored copy check | `apollo_emailer_campaigns_step_content` on enrolled contacts | Before a person activates |
+| Scheduled agent results | `apollo_autonomous_agents_list` and `get_results`: which are on, and what the last run found | Weekly, where Apollo's scheduled agents are in use |
 | Duplicate sample | `apollo_contacts_find_potential_duplicate` on recent contacts | After a large import |
 
 **Never unattended:**
@@ -103,6 +104,7 @@ A master API key changes what is possible. Sent as `X-Api-Key` to `https://mcp.a
 - **Writing or merging records.** Contact creates and updates overwrite fields on a match, and a merge permanently deletes the duplicates, in the CRM too if deletion sync is on.
 - **Copy.** Humans approve what sends. A scheduled job may draft and stage copy for review; it never writes it into a live sequence.
 - **Apollo's agent tools.** All of them are marked destructive, and several act once approved. Approval belongs to a person in the conversation, not to a script.
+- **Turning on or running Apollo's scheduled agents.** Once on, each run spends up to its credit threshold without asking. A person sets that number and switches it on.
 
 **What an unattended job does with what it finds: it tells a person.** Write the result somewhere a human reads it (a message, a dashboard, a file), say what crossed a threshold and what the next step is, and stop. The 4% bounce pause, a mailbox gone inactive, a sequence active with nothing scheduled: each is a reason to alert, never a reason for the job to fix it.
 

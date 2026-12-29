@@ -50,10 +50,12 @@ Read this before diagnosing list size, copy, or scheduling. It is a five-second 
 |---|---|---|---|
 | Warning threshold | 4% | **3%** | 3 is the floor. Apollo will not accept a lower value, so 2% is not available even though it would be better. |
 | Auto-pause threshold | 6% | **4%** | 6% is far past the point where a domain is taking damage. |
-| Minimum volume | 200 emails | 200 (fixed) | **The trap. See below.** |
+| Minimum volume | 200 emails | **200** | Editable. **The trap. See below.** |
 | Time range | Past 7 days | Past 7 days | |
 
-**The minimum-volume gate is the thing to understand.** Bounce Guard does not evaluate at all until the sequence has sent **200 emails inside the time window**. Below that it is inert. So the protection is absent exactly when a new sending stack is most fragile: the first few days of a ramp, a small test cohort, or a low-volume campaign that never reaches 200 in seven days may **never** trigger the guard no matter how badly it bounces.
+**The minimum-volume gate is the thing to understand.** Bounce Guard does not evaluate at all until the sequence has sent the **minimum volume inside the time window**, 200 emails by default. Below that it is inert. So the protection is absent exactly when a new sending stack is most fragile: the first few days of a ramp, a small test cohort, or a low-volume campaign that never reaches 200 in seven days may **never** trigger the guard no matter how badly it bounces.
+
+**The minimum can be changed, and we leave it at 200.** Apollo's help page lists it as an editable field. It does not state the lowest value; a walk through the settings in November 2026 found 50 accepted. At 50 sends, two bounces already read as 4%, so a lower gate pauses good campaigns on noise. (Earlier versions of this skill said the value was fixed.) Only an admin, or someone with permission to manage deliverability settings, can change it.
 
 Two rules follow:
 
