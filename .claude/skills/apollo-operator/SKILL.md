@@ -77,7 +77,14 @@ What that changes:
 | Tools listed (master key) | 74 | 85 | 96 |
 | Tool list size | 344 KB | 485 KB | 526 KB |
 
-What one account is served depends on plan and rollout, and **what one session is served can be smaller still**. On 2026-12-29 a connector session listed 35 Apollo tools, with people search, contact search, and sequence editing missing from it. Read the list you have before planning a job, and say what is missing instead of working around it silently. Reconnecting is the first thing to try.
+What one account is served depends on plan and rollout, and **what one session is served can be smaller still**. Read the list you have before planning a job, and say what is missing instead of working around it silently.
+
+**If people search, or another tool these skills name, is missing.** The connection can be signed in and healthy and still hide tools, because the app in between can drop them. Both causes below were found on 2026-12-29, on an account that Apollo itself served 100 tools:
+
+1. **Tools switched off in the app.** In the Claude app, 74 of the 108 Apollo tools it had received were switched off one by one in the user's connector settings, so sessions saw 34. Ask the user to open Settings, then Connectors, then Apollo.io, switch on the tools the job needs, and start a new session. Only the user can do this. Reconnecting is not the first thing to try, because it does not address a tool that is switched off.
+2. **Tool names that are too long.** Some apps put the plugin and server names in front of each tool name and leave out what passes a length limit. The sign is that short names are listed and long ones are not. The fix is a shorter server name in the app's MCP config.
+
+**Until it is fixed, keep the job moving on another lane and say which one you used.** For people search, run lane 3 with the same filters if the CLI is signed in (`references/cli-recipes.md`): on 2026-12-29 it returned the same count as people search on another connection. Without the CLI, ask `apollo_agent_find_prospects` if it is listed, and say that its count can include similar titles. With neither, stop and give the user the settings step. Do not swap in a paid tool.
 
 ### Apollo's own AI agent: twelve tools, one agent
 

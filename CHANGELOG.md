@@ -8,6 +8,9 @@ All notable changes to Apollo Operator are documented here. This project uses
 - **Antigravity.** The repo installs as an Antigravity plugin: the same 20 skills, with Apollo's MCP
   included. Added `.antigravity-plugin/plugin.json` and `mcp_config.json`.
 - **ChatGPT desktop.** The README says that the Codex install covers the ChatGPT desktop app too.
+- **When an Apollo tool is missing.** The lanes skill says why an app can hide people search or other
+  tools on a healthy connection (tools switched off in the app, or names over a length limit), what to
+  ask the user to switch on, and which free route to use meanwhile.
 
 ## v1.5.3 (2026-12-29)
 
