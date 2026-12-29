@@ -69,7 +69,8 @@ Not everything belongs in a sequence. A referral introduction, a reply to someon
 
 ```
 apollo_emailer_messages_create   → drafts it (contact_id, subject, body_html)
-apollo_emailer_messages_send_now → sends it (needs the sender mailbox)
+apollo_emailer_messages_bulk_create → drafts up to 5 at once, one per contact (saved, not sent)
+apollo_emailer_messages_send_now → sends one draft (needs the sender mailbox)
 apollo_emailer_messages_email_send_status → confirms delivery
 ```
 

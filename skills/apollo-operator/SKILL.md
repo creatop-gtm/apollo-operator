@@ -13,7 +13,7 @@ All four hit the same Apollo API: the same data, enrichment, sequences, and CRM.
 
 | Lane | How work is invoked | Auth | Results go | Best for |
 |---|---|---|---|---|
-| **1. MCP** (library default) | Apollo appears as tools inside the model's context, at `https://mcp.apollo.io/mcp`. The full catalog loads up front (100 tools on 2026-12-03, and growing) | OAuth 2.0 in a connector, **or a master API key** (`X-Api-Key`) for unattended runs | **Through context**, except a file that Apollo's agent exports or writes, which arrives as a download link (2026-12-29) | Guardrailed, human-gated, in-conversation steps on small record counts |
+| **1. MCP** (library default) | Apollo appears as tools inside the model's context, at `https://mcp.apollo.io/mcp`. The full catalog loads up front (107 tools on 2026-12-29, and growing) | OAuth 2.0 in a connector, **or a master API key** (`X-Api-Key`) for unattended runs | **Through context**, except a file that Apollo's agent exports or writes, which arrives as a download link (2026-12-29) | Guardrailed, human-gated, in-conversation steps on small record counts |
 | **2. CLI binary** | A normal terminal command an agent shells out to, or a human, script, or cron runs | OAuth 2.0 (`apollo auth login`) | **To disk** | Bulk search and enrich with common filters, composable pipelines, reproducible jobs |
 | **3. REST + the CLI's own token** | `curl` against the same endpoint the MCP uses, authenticated with the token `apollo auth login` already stored | OAuth 2.0, **reuses the CLI's token, no API key** | **To disk** | **Bulk work that needs advanced filters.** The full MCP filter surface with the CLI's disk output. |
 | **4. REST + an API key** | You build your own client against the HTTP endpoints | API key (`x-api-key`, `APOLLO_API_KEY`). A **master** key also authenticates the MCP | Wherever you send them | Back-end services and integrations that run without a logged-in user |
@@ -30,7 +30,7 @@ Apollo explicitly warns not to confuse API access with MCP. They are different l
 
 For an agent running Operator, the real decision is MCP or CLI, because both can be driven from inside a Claude Code session.
 
-- **MCP** (`/mcp`) loads every tool schema into the model's context whether you use them or not: 74 tools and 344 KB on 2026-09-14, 85 tools and 485 KB on 2026-09-25, **96 tools and about 526 KB on 2026-11-08**, 98 tools and about 583 KB on 2026-11-22, 100 tools and about 660 KB on 2026-12-03. The v2 router that loaded four tools instead is retired (see below). In return you get typed, structured, in-conversation calls the model cannot fat-finger.
+- **MCP** (`/mcp`) loads every tool schema into the model's context whether you use them or not: 74 tools and 344 KB on 2026-09-14, 85 tools and 485 KB on 2026-09-25, **96 tools and about 526 KB on 2026-11-08**, 98 tools and about 583 KB on 2026-11-22, 100 tools and about 660 KB on 2026-12-03, 107 tools and about 725 KB on 2026-12-29. The v2 router that loaded four tools instead is retired (see below). In return you get typed, structured, in-conversation calls the model cannot fat-finger.
 - **CLI** loads nothing upfront. The agent runs `apollo --help` on demand, then composes commands. It is deterministic (same command, same result), scriptable, version-controllable, and it runs with or without an AI in the loop.
 
 The one-liner: **MCP puts Apollo *inside* the model as tools. The CLI puts Apollo *under* the agent as a composable command it can pipe, script, and re-run.**
