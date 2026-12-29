@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "apollo-operator": {
+      "serverUrl": "https://mcp.apollo.io/mcp"
+    }
+  }
+}

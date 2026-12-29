@@ -1,0 +1,17 @@
+{
+  "name": "apollo-operator",
+  "displayName": "Apollo Operator",
+  "version": "1.5.3",
+  "description": "20 skills that sit beside Apollo's own tools and run Apollo.io as a guided outbound motion: targeting, list building, sequences, deliverability, launch, and iteration.",
+  "author": {
+    "name": "Creatop",
+    "url": "https://creatop.net"
+  },
+  "homepage": "https://creatop.net/apollo-operator",
+  "repository": "https://github.com/creatop-gtm/apollo-operator",
+  "suggestedPrompts": [
+    "Help me define my ideal customers and build an Apollo search.",
+    "Audit my Apollo account without changing anything.",
+    "Draft a three-step sequence for my target customers."
+  ]
+}
