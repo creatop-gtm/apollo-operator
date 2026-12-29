@@ -28,6 +28,10 @@ Results are under `.people`, same shape as the CLI. Paginate exactly as above.
 
 - **Use `mixed_people/api_search`.** The older `mixed_people/search` returns `422` with
   "This endpoint is deprecated for API callers."
+- **Leave out people you already saved** with `"prospected_by_current_team":["no"]`. Without it the
+  results mix both, with nothing to tell them apart on the account tested, and a saved row's `id` is
+  a contact id, not a person id. The `apollo` binary returned the same mixed total and has no flag
+  for this on v2.1.0, so use this lane for a net-new list. Run 2026-12-29.
 - Verified against MCP on the same query: identical `total_entries` (2,837), 3 MB to disk, nothing
   through context.
 - Credentials live at `~/.config/apollo/credentials` (`access_token`, `refresh_token`, `expires_at`).

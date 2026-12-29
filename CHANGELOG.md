@@ -28,21 +28,24 @@ run. The rest was run on a real Apollo account, with no credit spend approved or
 - **Contact writes over REST.** Bulk create does not change contacts that already exist; bulk update
   does. The list builder said a match overwrites, and that is corrected. It also gains the
   measured rate limits, and go-live gains the size of a single enrollment call.
+- **People search includes saved contacts** unless `prospected_by_current_team` is set to `no`, on the
+  MCP and REST. On the account tested the saved rows carried no `is_saved_contact` mark, and their
+  `id` was the contact's id. The start-here skill and the CLI recipes say how to keep them out.
+- **People at the companies on a saved list.** People search still has no filter for a saved list.
+  The route through company domains was run on a list of 2,442 companies, in three searches.
+- **Contact search** by email address and by call opt-out, list search by name, the saved product
+  selection, and the waterfall setup on the profile call.
 
 ### From Apollo's notes
 
-- **People search on the MCP includes saved contacts**, marked `is_saved_contact`, unless
-  `prospected_by_current_team` is set to `no`. It still has no filter for a saved company list, and
-  the account-based skill gives three routes around that.
 - **Budgets.** A budget named in a request to Apollo's agent can count as approval to spend it. The
   start-here and lanes skills say when to write one and when not to.
 - **Sequences.** Approval now asks about fully disabled steps. Up to five one-off drafts can be
   saved in one call.
 - **Bounce Guard's minimum volume is editable.** The deliverability skill said it was fixed at 200.
   The recommendation to leave it at 200 has not changed.
-- **Product selection can be read back** through `selected_product_ids`.
-- **Smaller additions.** Search by up to 25 emails, list search by name, bulk match at 25 people on
-  some accounts, the website visitor rollup on REST, and `failure_reason` on agent tasks.
+- **Smaller additions.** Bulk match at 25 people on some accounts, the website visitor rollup on
+  REST, and `failure_reason` on agent tasks.
 - **Errors.** Scripts should branch on `error_details.code`. Apollo removes the older root fields on
   2027-02-16.
 - **Setup.** More clients are listed, along with how to connect several workspaces. Apollo's plugin

@@ -45,10 +45,10 @@ Do not guess which tool to call. This is the surface the MCP can act on directly
 **Targeting and search**
 - `apollo_mixed_people_api_search`: find people by title, seniority, department, location, headcount, keywords. Primary prospecting call. Two limits to know:
   - **It cannot filter by a saved company list or by a person's department** (schema read 2026-12-03). For people at the companies on a list, see `account-based-outbound`, section 1.
-  - **It now mixes in people you already saved.** Apollo's December notes say that over MCP, saved contacts come back marked `is_saved_contact: true`, with their email and phone, and that `prospected_by_current_team: ["no"]` returns net-new people only. REST is unchanged. Read in the notes, not run here. So for a new list send that filter, and never count a mixed result as net-new.
+  - **It mixes in people you already saved, and may not mark them.** `prospected_by_current_team: ["no"]` returns net-new people only, `["yes"]` saved ones only, and leaving it out returns both (run 2026-12-29 on MCP and REST: 7,634 plus 5 made the 7,639 total). Apollo's notes say saved people come back with `is_saved_contact: true` and their email. On the account tested, none did: 326 saved people at the companies on one list, and no flag or email on the 100 rows read. **On a saved row, `id` is the contact's id, not the person's id**, so do not pass it to enrichment; the contact record carries `person_id`. For a new list always send `["no"]`, and never count a mixed result as net-new.
 - `apollo_mixed_companies_search`: find target companies (firmographics, tech, signals).
 - `apollo_contacts_search`: search contacts already in the account. **Send `response_format: "concise"` or `fields` anyway.** Since 2026-11-24 a call with neither returns the concise default fields (id, name, title, email, `email_status`, phone numbers, owner, stage, `email_unsubscribed`, and a few more); on 2026-11-09 it returned the full record, nested account and organization included, so say what you want rather than relying on the default. Measured 2026-11-09 at 100 contacts a page: full record 306 KB, `concise` 66 KB, `fields: [{"contacts": ["id"]}]` 4 KB. Three traps, all verified that day: a misspelt field name is dropped without an error; a field that is empty on a contact is left out rather than returned as null, so a missing `linkedin_url` means "none", not "not asked for"; and `response_format: "detailed"` overrides `fields`. Pagination comes back either way.
-- **New filters on `apollo_contacts_search`:** `contact_email_unsubscribed` (run 2026-12-03: one call returned all 112 opted-out contacts on a large account), `contact_call_opted_out`, and `q_emails`, up to 25 addresses a call, matched on each contact's primary email only (both from Apollo's notes, not run here). Use `q_emails` to check a batch of addresses against saved contacts, and remember that a miss does not rule out a match on a second address.
+- **New filters on `apollo_contacts_search`:** `contact_email_unsubscribed` (run 2026-12-03: one call returned all 112 opted-out contacts on a large account), `contact_call_opted_out`, and `q_emails`, up to 25 addresses a call by Apollo's docs, matched on each contact's primary email only. Both were run 2026-12-29, on MCP and REST: 20 saved addresses and one made-up one returned exactly the 20, and capital letters did not matter. Use `q_emails` to check a batch of addresses against saved contacts, and remember that a miss does not rule out a match on a second address.
 - `apollo_accounts_search`: search the companies your team saved. **Free**, up to 100 a page, and it filters by list (`account_label_ids`), stage, owner, and name (verified 2026-12-29). It returns both the account `id` and the `organization_id` that people search needs. Custom fields come back only if you name `typed_custom_fields` in `fields`. It never returns companies you have not saved.
 - `apollo_contacts_activity_history`: what your team has already sent, called, noted, or queued for one saved contact. Free. **One page is not the history** (verified 2026-12-29): the first page for a contact held only their reply, and the sequence email it answered came on the next call. Pass `current_earliest_date` back as `earlier_than_date`, unchanged, until `activities` comes back empty. `send_from` tells the two sides apart: `contact_id` there means the contact sent it.
 - `apollo_fields_index`: list filterable and mappable fields.
@@ -62,7 +62,7 @@ Do not guess which tool to call. This is the surface the MCP can act on directly
 - `apollo_organizations_job_postings`: a company's open roles (a hiring signal). 1 credit per call.
 
 **Context Center (Apollo's own AI context layer)**
-- `apollo_context_center_show`: read the team ICP and product profiles. Read before any write. Since late November it also returns `selected_product_ids`, the products Apollo's AI currently writes for (Apollo's notes, not run here).
+- `apollo_context_center_show`: read the team ICP and product profiles. Read before any write. Since late November it also returns `selected_product_ids`, the products Apollo's AI currently writes for (read back 2026-12-29).
 - `apollo_context_center_create_profile` / `update_profile`: the team-wide ICP. Shared and destructive, fields replace rather than merge.
 - `apollo_context_center_create_product` / `update_product` / `show_product`: per-offering profiles.
 - Maps closely onto `brief.md`, see `business-brief`.
@@ -102,7 +102,7 @@ Do not guess which tool to call. This is the surface the MCP can act on directly
 **Analytics and account**
 - `apollo_analytics_sync_report`: campaign performance.
 - `apollo_usage_stats_credit_usage_stats`: credit consumption.
-- `apollo_users_api_profile`: authed user and access check (preflight). It also returns the user's time zone and, on request, the team's waterfall setup (Apollo's notes, not run here).
+- `apollo_users_api_profile`: authed user and access check (preflight). It also returns the user's time zone and, on request, the team's waterfall setup: send `include_waterfall_capability: true` for whether it is on and the estimated and maximum credits per email and phone (run 2026-12-29).
 - `apollo_users_search`: teammates and their user ids, for task and owner assignments.
 - `apollo_feedback_log`: Apollo's in-band channel for reporting a tool that returned something wrong or empty. Use it when a result contradicts the tool's own description.
 
@@ -110,7 +110,7 @@ Do not guess which tool to call. This is the surface the MCP can act on directly
 - `apollo_website_visitor_domain_tracker_index` / `install_script` / `add_domain` / `edit_domain` / `delete_domain` / `send_install_email`: the tracking script and the domains it covers. `install_script` returns the ready snippet with the team's id filled in and the placement rules, so never assemble it by hand. See `apollo-signals`.
 
 **Lists**
-- `apollo_labels_index` / `apollo_labels_create` / `apollo_labels_update`: see, create, and rename lists. The index now pages and takes `q_name` to find a list by name, so do not read page one as the full set (Apollo's notes, not run here).
+- `apollo_labels_index` / `apollo_labels_create` / `apollo_labels_update`: see, create, and rename lists. The index now pages and takes `q_name` to find a list by name, so do not read page one as the full set (run 2026-12-29: 100 of 520 lists on page one, and one exact match by name). REST `GET /labels` ignores `q_name` and returns every list.
 - `apollo_labels_add_entity_ids_to_label_names` / `apollo_labels_remove_entity_ids_from_label_names`: put records into or take them out of a list by name. Adding creates the list if it does not exist.
 
 **Apollo's scheduled agents**
