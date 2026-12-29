@@ -34,7 +34,12 @@ Free and MIT licensed. Built by [Creatop](https://creatop.net/), a B2B outbound 
 Paste this into Claude Code, Codex, the ChatGPT desktop app, or Antigravity:
 
 ```text
-Install Apollo Operator from https://github.com/creatop-gtm/apollo-operator. Follow "Install it by hand" in the README for the tool you are running in, then tell me what is still missing from "What you need". Ask me before you set up anything else, and do not spend Apollo credits or send anything without my yes. When it is installed, start with the operator-context skill.
+Install Apollo Operator from https://github.com/creatop-gtm/apollo-operator
+Follow "Install it by hand" in the README for the tool you are running in.
+Then tell me what is still missing from "What you need".
+Ask me before you set up anything else.
+Do not spend Apollo credits or send anything without my yes.
+When it is installed, start with the operator-context skill.
 ```
 
 **In ChatGPT on the web, the Claude chat app, or any other chat,** there is nothing to install. Copy the start-here prompt from [creatop.net/apollo-operator](https://creatop.net/apollo-operator). It works out where you are and reads each step's method from this repo.
@@ -110,7 +115,7 @@ To try it without installing anything, clone it and open the folder in Claude Co
 
 ### What you need
 
-| | |
+| What | Which one |
 |---|---|
 | **An AI tool** | Claude Code, the ChatGPT desktop app, Codex, or Antigravity. Any other AI chat works through the prompts on the [website](https://creatop.net/apollo-operator) |
 | **Apollo, connected** | The Apollo MCP. In ChatGPT and Codex it is the Apollo app connection, and in Antigravity the plugin brings it |
