@@ -103,7 +103,7 @@ If the `codex` command is not found on a Mac, the ChatGPT app carries its own co
 git clone https://github.com/creatop-gtm/apollo-operator ~/.gemini/config/plugins/apollo-operator
 ```
 
-Then open Plugins, Installed, Apollo Operator, Accounts, press Sign in, and paste the code the browser shows. The skills appear without a restart. To update later, run `git -C ~/.gemini/config/plugins/apollo-operator pull`. Antigravity asks before each Apollo action. Apollo served it fewer tools than ChatGPT when we tried it (49 on 2026-12-29, without people search), so the skills use Apollo's own assistant or the Apollo CLI for searches there. The manifest is in `.antigravity-plugin/` and the connection in `mcp_config.json`.
+Then open Plugins, Installed, Apollo Operator, Accounts, press Sign in, and paste the code the browser shows. The skills appear without a restart. To update later, run `git -C ~/.gemini/config/plugins/apollo-operator pull`. Antigravity asks before each Apollo action. It leaves out tools whose full name is too long, so a few long-named Apollo tools may not be listed; the skills say what to use instead. The manifest is in `.antigravity-plugin/` and the connection in `mcp_config.json`.
 
 **In ChatGPT on the web or any other chat:** copy the start-here prompt from https://creatop.net/apollo-operator. It works out where you are and reads each step's method from this repo.
 
